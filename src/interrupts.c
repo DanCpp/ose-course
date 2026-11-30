@@ -97,8 +97,9 @@ void* generate_trampolines() {
       trampoline[offset++] = 0x50; // push eax
     }
 
-    trampoline[offset++] = 0x6A; // push
-    trampoline[offset++] = vector; // vector number
+    trampoline[offset++] = 0x68; // push
+    *(u32*)(trampoline + offset) = vector;
+    offset += 4;
 
     u32 offset_to_collect_context = (u32)collect_context - ((u32)trampoline + offset + 5);
     trampoline[offset++] = 0xE9; // jmp
@@ -121,12 +122,16 @@ void* generate_idt(const u8* trampolines, GateType gate_type) {
   return idt;
 }
 
-void setup_interrupts(GateType gate_type) {
+void setup_interrupts(GateType gate_type, u16 syscall_first, u16 syscall_last) {
   assert(sizeof(InterruptDescriptor) == 8, "InterruptDescriptor size is not 8 bytes");
   assert(sizeof(context) == 17 * sizeof(u32), "Context size is not 17 * sizeof(u32)");
 
   void* trampolines = generate_trampolines();
   idt = generate_idt(trampolines, gate_type);
+  for (u16 vector = syscall_first; vector <= syscall_last; ++vector) {
+    idt[vector].DPL = 0b11; // Set DPL to 3 for user-level access
+  }
+
 
   u16 idt_limit = VECTORS_NUM * sizeof(InterruptDescriptor) - 1;
   u64 idt_base = (u64)idt;

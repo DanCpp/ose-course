@@ -31,8 +31,9 @@ debug: build
 
 .PHONY: all build clean test debug
 
-c_compilation: $(SOURCES)
-	$(CC) $(FLAGS) -DDEBUG -r $(SOURCES) -o .tmp/kernel.o
+c_compilation: $(SOURCES) src/utils.asm
+	$(NASM) $(ELF_FLAG) src/utils.asm -o .tmp/utils.o
+	$(CC) $(FLAGS) -DDEBUG -r $(SOURCES) .tmp/utils.o -o .tmp/kernel.o
 
 asm_compilation: src/boot.asm
 	$(eval KERNEL_SIZE := $(shell wc -c < .tmp/kernel.o | tr -d ' '))

@@ -2,7 +2,7 @@
 #define INTERRUPTS_H
 
 #define VECTORS_NUM 256
-#define TRAMPOLINE_SIZE 0x8
+#define TRAMPOLINE_SIZE 0x11
 
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
 #define GET_LOW_16_BITS(x) ((u16)((x) & 0xFFFF))
@@ -24,7 +24,7 @@ typedef struct {
 
 typedef void (*InterruptHandler)(context* ctx);
 
-void setup_interrupts();
+void setup_interrupts(GateType gate_type, u16 syscall_first, u16 syscall_last);
 
 void override_interrupt_handler(u16 vector, InterruptHandler handler, GateType gate_type);
 

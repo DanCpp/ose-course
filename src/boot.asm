@@ -66,11 +66,20 @@ HEADS_MAX equ 1
   mov fs, eax
   mov gs, eax
 
+  mov eax, tss
+  mov word [tss_segment_descriptor + 2], ax
+  shr eax, 16
+  mov byte [tss_segment_descriptor + 4], al
+  mov byte [tss_segment_descriptor + 7], ah
+
+  mov ax, 0x28                  ; 0x28 - gdt offset of tss segment descriptor
+  ltr ax
+
 [EXTERN kernel_entry]
   call kernel_entry
 
 gdt_pseudodescriptor:
-  .limit:                                   dw 0x17
+  .limit:                                   dw gdt_end - .gdt - 1
   .base:                                    dd .gdt
 
 align 8
@@ -90,9 +99,38 @@ align 8
     .P_DPL_S_TYPE:                          db 0b10010010
     .G_DorB_0_AVL_limit:                    db 0b11001111
     .base_high:                             db 0x00
+  user_code_segment_descriptor:
+    .limit_low:                             dw 0xFFFF
+    .base_low:                              dw 0x0000
+    .base_mid:                              db 0x00
+    .P_DPL_S_TYPE:                          db 0b11111010
+    .G_DorB_0_AVL_limit:                    db 0b11001111
+    .base_high:                             db 0x00
+  user_data_segment_descriptor:
+    .limit_low:                             dw 0xFFFF
+    .base_low:                              dw 0x0000
+    .base_mid:                              db 0x00
+    .P_DPL_S_TYPE:                          db 0b11110010
+    .G_DorB_0_AVL_limit:                    db 0b11001111
+    .base_high:                             db 0x00
+  tss_segment_descriptor:
+    .limit_low:                             dw tss_end - tss - 1
+    .base_low:                              dw 0x0000
+    .base_mid:                              db 0x00
+    .P_DPL_S_TYPE:                          db 0b10001001
+    .G_DorB_0_AVL_limit:                    db 0b00000000
+    .base_high:                             db 0x00
+gdt_end:
 
-
-%include "./src/utils.asm"
+tss:
+            dd 0
+    .esp0:  dd 0x7C00
+    .ss0:   dw 0x10
+            dw 0
+            times 22 dd 0
+            dw 0
+    .iomp:  dw tss_end - tss
+tss_end:
 
 
 [BITS 16]

@@ -118,6 +118,7 @@ collect_context:
   push ebx
   call universal_handler
   mov esp, ebx
+get_back:
   popa
   pop gs
   pop fs
@@ -125,6 +126,11 @@ collect_context:
   pop ds
   add esp, 8 ; pop error code and vector number
   iret
+
+[GLOBAL restore]
+restore:
+  mov esp, dword [esp + 4]
+  jmp get_back
 
 ; void delay()
 [GLOBAL delay]
@@ -159,4 +165,22 @@ read_from_port:
 
   mov dx, word [esp + 4]
   in al, dx
+  ret
+
+[GLOBAL get_eflags]
+get_eflags:
+  pushfd
+  pop eax
+  ret
+
+[GLOBAL get_esp]
+get_esp:
+  mov eax, esp
+  ret
+
+[GLOBAL print_int_syscall]
+print_int_syscall:
+  ; esp + 4 - int value
+  mov eax, dword [esp + 4]
+  int 0x80
   ret
