@@ -132,6 +132,10 @@ tss:
     .iomp:  dw tss_end - tss
 tss_end:
 
+[GLOBAL kill_kernel]
+kill_kernel:
+  mov byte[kernel_code_segment_descriptor.P_DPL_S_TYPE], 0b00011010
+  ret
 
 [BITS 16]
 .fatal:

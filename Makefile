@@ -4,7 +4,7 @@
 # Build tools
 NASM = nasm
 CC = gcc
-FLAGS = -std=c99 -m32 -O2 -ffreestanding -no-pie -fno-pie -mno-sse -fno-stack-protector
+FLAGS = -std=c99 -m32 -O0 -ffreestanding -no-pie -fno-pie -mno-sse -fno-stack-protector
 SOURCES = $(wildcard src/*.c)
 KERNEL_SIZE_PARAM = 8192
 
@@ -23,7 +23,7 @@ clean:
 	mkdir .tmp
 
 test: build
-	qemu-system-i386 -cpu pentium2 -m 1g -fda os.img -monitor stdio -device VGA
+	qemu-system-i386 -cpu pentium2 -m 1g -fda os.img -display curses -monitor stdio -device VGA
 
 debug: build
 	qemu-system-i386 -cpu pentium2 -m 1g -fda os.img -monitor stdio -device VGA -s -S &
