@@ -25,31 +25,10 @@ void* allocate_page(pool* p) {
   return (void*)block;
 }
 
-void* allocate_pages(pool* p, size_t num_pages) {
-  size_t total_size = num_pages * BLOCK_SIZE;
-  if (p->used_size + total_size > p->total_size) {
-    kernel_panic("Memory pool exhausted");
-  }
-
-  fblock* block = p->free_list;
-  p->free_list = (fblock*)((char*)block + total_size);
-  p->used_size += total_size;
-
-  fblock* head = p->free_list;
-  head->next = (fblock*)((char*)head + BLOCK_SIZE);
-  return (void*)block;
-}
-
 void* callocate_page(pool* p) {
   void* page = allocate_page(p);
   memzero(page, BLOCK_SIZE);
   return page;
-}
-
-void* callocate_pages(pool* p, size_t num_pages) {
-  void* pages = allocate_pages(p, num_pages);
-  memzero(pages, num_pages * BLOCK_SIZE);
-  return pages;
 }
 
 void free_page(pool* p, void* page) {
