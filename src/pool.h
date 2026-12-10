@@ -1,0 +1,28 @@
+#ifndef POOL_ALLOCA_H
+#define POOL_ALLOCA_H
+
+#define MEMORY_START 0x400000
+#ifndef GIS
+#define GIS 0x40000000
+#endif
+
+#define BLOCK_SIZE 4096
+
+typedef struct free_block {
+  struct free_block* next;
+} fblock;
+
+typedef struct memory_pool {
+  fblock* free_list;
+  size_t total_size;
+  size_t used_size;
+} pool;
+
+void init_pool(pool* p, size_t size);
+void* allocate_page(pool* p);
+void* callocate_page(pool* p);
+void free_page(pool* p, void* page);
+
+
+
+#endif // POOL_ALLOCA_H

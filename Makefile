@@ -7,6 +7,7 @@ CC = gcc
 FLAGS = -std=c99 -m32 -O0 -ffreestanding -no-pie -fno-pie -mno-sse -fno-stack-protector
 SOURCES = $(wildcard src/*.c)
 KERNEL_SIZE_PARAM = 8192
+GIGABYTE = 0x40000000
 
 BIN_FLAG = -f bin
 ELF_FLAG = -felf
@@ -33,7 +34,7 @@ debug: build
 
 c_compilation: $(SOURCES) src/utils.asm
 	$(NASM) $(ELF_FLAG) src/utils.asm -o .tmp/utils.o
-	$(CC) $(FLAGS) -DDEBUG -r $(SOURCES) .tmp/utils.o -o .tmp/kernel.o
+	$(CC) $(FLAGS) -DDEBUG -DGIS=GIGABYTE -r $(SOURCES) .tmp/utils.o -o .tmp/kernel.o
 
 asm_compilation: src/boot.asm
 	$(eval KERNEL_SIZE := $(shell wc -c < .tmp/kernel.o | tr -d ' '))
