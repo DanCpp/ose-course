@@ -1,9 +1,11 @@
 #ifndef POOL_ALLOCA_H
 #define POOL_ALLOCA_H
 
-#define MEMORY_START 0x400000
-#ifndef GIS
-#define GIS 0x40000000
+#include "types.h"
+
+#define MEMORY_START 0x400000ul
+#ifndef GIGS
+#define GIGS 0x40000000ul
 #endif
 
 #define BLOCK_SIZE 4096

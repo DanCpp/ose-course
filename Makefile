@@ -24,7 +24,7 @@ clean:
 	mkdir .tmp
 
 test: build
-	qemu-system-i386 -cpu pentium2 -m 1g -fda os.img -display curses -monitor stdio -device VGA
+	qemu-system-i386 -cpu pentium2 -m 1g -fda os.img -monitor stdio -device VGA
 
 debug: build
 	qemu-system-i386 -cpu pentium2 -m 1g -fda os.img -monitor stdio -device VGA -s -S &
@@ -34,7 +34,7 @@ debug: build
 
 c_compilation: $(SOURCES) src/utils.asm
 	$(NASM) $(ELF_FLAG) src/utils.asm -o .tmp/utils.o
-	$(CC) $(FLAGS) -DDEBUG -DGIS=GIGABYTE -r $(SOURCES) .tmp/utils.o -o .tmp/kernel.o
+	$(CC) $(FLAGS) -DDEBUG -DGIGS=$(GIGABYTE) -r $(SOURCES) .tmp/utils.o -o .tmp/kernel.o
 
 asm_compilation: src/boot.asm
 	$(eval KERNEL_SIZE := $(shell wc -c < .tmp/kernel.o | tr -d ' '))

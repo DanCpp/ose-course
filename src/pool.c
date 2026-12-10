@@ -4,12 +4,12 @@
 #include "memory_utils.h"
 
 void init_pool(pool* p, size_t size) {
-  assert(size <= MEMORY_SIZE && size >= BLOCK_SIZE, "Pool size either exceeded or too small");
+  assert(size <= GIGS && size >= BLOCK_SIZE, "Pool size either exceeded or too small");
   assert(size % BLOCK_SIZE == 0, "Pool size must be a multiple of BLOCK_SIZE");
   p->total_size = size;
   p->used_size = 0;
   p->free_list = (fblock*)MEMORY_START;
-  p->free_list->next = MEMORY_START + BLOCK_SIZE;
+  p->free_list->next = (fblock*)(MEMORY_START + BLOCK_SIZE);
 }
 
 void* allocate_page(pool* p) {
@@ -20,7 +20,8 @@ void* allocate_page(pool* p) {
   p->free_list = block->next;
   p->used_size += BLOCK_SIZE;
 
-  block->next = (fblock*)((char*)block + BLOCK_SIZE);
+  fblock* head = p->free_list;
+  head->next = (fblock*)((char*)head + BLOCK_SIZE);
   return (void*)block;
 }
 
