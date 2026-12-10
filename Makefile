@@ -7,7 +7,9 @@ CC = gcc
 FLAGS = -std=c99 -m32 -O0 -ffreestanding -no-pie -fno-pie -mno-sse -fno-stack-protector
 SOURCES = $(wildcard src/*.c)
 KERNEL_SIZE_PARAM = 8192
+N = 4
 GIGABYTE = 0x40000000
+MEMORY = $(shell echo $$(($(N) * $(GIGABYTE) - 1)))
 
 BIN_FLAG = -f bin
 ELF_FLAG = -felf
@@ -24,17 +26,17 @@ clean:
 	mkdir .tmp
 
 test: build
-	qemu-system-i386 -cpu pentium2 -m 1g -fda os.img -monitor stdio -device VGA
+	qemu-system-i386 -cpu pentium2 -m $(N)g -fda os.img -monitor stdio -device VGA
 
 debug: build
-	qemu-system-i386 -cpu pentium2 -m 1g -fda os.img -monitor stdio -device VGA -s -S &
+	qemu-system-i386 -cpu pentium2 -m $(N)g -fda os.img -monitor stdio -device VGA -s -S &
 	gdb
 
 .PHONY: all build clean test debug
 
 c_compilation: $(SOURCES) src/utils.asm
 	$(NASM) $(ELF_FLAG) src/utils.asm -o .tmp/utils.o
-	$(CC) $(FLAGS) -DDEBUG -DGIGS=$(GIGABYTE) -r $(SOURCES) .tmp/utils.o -o .tmp/kernel.o
+	$(CC) $(FLAGS) -DDEBUG -DGIGS=$(MEMORY) -r $(SOURCES) .tmp/utils.o -o .tmp/kernel.o
 
 asm_compilation: src/boot.asm
 	$(eval KERNEL_SIZE := $(shell wc -c < .tmp/kernel.o | tr -d ' '))

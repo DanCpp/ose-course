@@ -184,3 +184,24 @@ print_int_syscall:
   mov eax, dword [esp + 4]
   int 0x80
   ret
+
+[GLOBAL set_cr4_pse]
+set_cr4_pse:
+  mov eax, cr4
+  or eax, 0x10
+  mov cr4, eax
+  ret
+
+[GLOBAL set_cr3]
+set_cr3:
+  ; esp + 4 - page_directory* pd
+  mov eax, dword [esp + 4]
+  mov cr3, eax
+  ret
+
+[GLOBAL turn_on_paging]
+turn_on_paging:
+  mov eax, cr0
+  or eax, 0x80000000
+  mov cr0, eax
+  ret

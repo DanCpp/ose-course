@@ -22,7 +22,9 @@ typedef struct memory_pool {
 
 void init_pool(pool* p, size_t size);
 void* allocate_page(pool* p);
+void* allocate_pages(pool* p, size_t num_pages);
 void* callocate_page(pool* p);
+void* callocate_pages(pool* p, size_t num_pages);
 void free_page(pool* p, void* page);
 
 
