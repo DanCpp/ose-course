@@ -212,3 +212,9 @@ turn_off_paging:
   and eax, 0x7FFFFFFF
   mov cr0, eax
   ret
+
+[GLOBAL exit]
+exit:
+  mov eax, dword [esp + 4] ; exit code
+  int 0x81
+  ret                      ; should never be reached

@@ -8,20 +8,23 @@ void init_pool(pool* p, size_t size) {
   assert(size % BLOCK_SIZE == 0, "Pool size must be a multiple of BLOCK_SIZE");
   p->total_size = size;
   p->used_size = 0;
-  p->free_list = (fblock*)MEMORY_START;
-  p->free_list->next = (fblock*)(MEMORY_START + BLOCK_SIZE);
+  p->free_list = NULL;
+  p->free_next = (char*)MEMORY_START;
+  p->end = p->free_next + size;
 }
 
 void* allocate_page(pool* p) {
   if (p->used_size >= p->total_size) {
     kernel_panic("Memory pool exhausted");
   }
-  fblock* block = p->free_list;
-  p->free_list = block->next;
   p->used_size += BLOCK_SIZE;
-
-  fblock* head = p->free_list;
-  head->next = (fblock*)((char*)head + BLOCK_SIZE);
+  if (p->free_list) {
+    fblock* block = p->free_list;
+    p->free_list = block->next;
+    return (void*)block;
+  }
+  char* block = p->free_next;
+  p->free_next += BLOCK_SIZE;
   return (void*)block;
 }
 

@@ -16,6 +16,8 @@ typedef struct free_block {
 
 typedef struct memory_pool {
   fblock* free_list;
+  char* free_next;
+  char* end;
   size_t total_size;
   size_t used_size;
 } pool;
