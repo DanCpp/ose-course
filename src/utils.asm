@@ -218,3 +218,14 @@ exit:
   mov eax, dword [esp + 4] ; exit code
   int 0x81
   ret                      ; should never be reached
+
+[GLOBAL get_cr2]
+get_cr2:
+  mov eax, cr2
+  ret
+
+[GLOBAL endless_recursion]:
+endless_recursion:
+  sub esp, 4092
+  call endless_recursion
+  ret

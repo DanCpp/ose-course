@@ -23,6 +23,7 @@ extern void set_cr4_pse();
 extern void set_cr3(page_directory* pd);
 extern void turn_on_paging();
 extern void turn_off_paging();
+extern u32 get_cr2();
 
 pool memory_pool;
 
@@ -95,8 +96,32 @@ void cleanup_user_stack() {
 void exit(int status);
 int param;
 
+
+extern void endless_recursion();
 void user() {
-    exit(param);
+    u8 rem = param % 4;
+    switch (rem) {
+        case 0:
+            exit(param);
+        case 1:
+            int* ptr = (int*)0x42;
+            *ptr = 42;
+        case 2:
+            endless_recursion();
+        case 3:
+            int* ptr2 = (int*)0x900000;
+            *ptr2 = 42;
+        default:
+            exit(param);
+    }
+}
+
+void restart_user() {
+    allocate_user_stack();
+    void* stack = add_pt_table_to_pd_by_index(pd_main, pt_stack, 1) + 0x400000;
+    turn_on_paging();
+    start(user, stack);
+    assert(false, "start() should not return");
 }
 
 void exit_impl(context* ctx) {
@@ -105,12 +130,31 @@ void exit_impl(context* ctx) {
     printf("exit code: %d\n", ctx->eax);
     param++;
 
-    // restart the user program
-    allocate_user_stack();
-    void* stack = add_pt_table_to_pd_by_index(pd_main, pt_stack, 1) + 0x400000;
-    turn_on_paging();
-    start(user, stack);
-    assert(false, "start() should not return");
+    restart_user();
+}
+
+void page_fault_impl(context* ctx) {
+    turn_off_paging();
+    cleanup_user_stack();
+
+    u32 cr2 = get_cr2();
+    u8 us = ctx->error_code & 0b100;
+    if (us == 0) {
+        kernel_panic("Page fault in kernel mode");
+    }
+
+    if (cr2 >= 0x0 && cr2 < 0x7000) {
+        printf("NPE\n");
+        param++;
+    } else if (cr2 >= 0x80000 && cr2 < 0x400000) {
+        printf("SOE\n");
+        param++;
+    } else {
+        printf("UB!\n");
+        param++;
+    }
+
+    restart_user();
 }
 
 void kernel_entry() {
@@ -124,6 +168,7 @@ void kernel_entry() {
     pt_kernel = (page_table*)callocate_page(&memory_pool);
 
     override_interrupt_handler(0x81, exit_impl, INTERRUPT_GATE);
+    override_interrupt_handler(0xE, page_fault_impl, INTERRUPT_GATE);
 
     //setup_pd_large_kernel_page(pd);
     setup_pt_kernel_id(pt_kernel);
