@@ -224,8 +224,22 @@ get_cr2:
   mov eax, cr2
   ret
 
-[GLOBAL endless_recursion]:
+[GLOBAL endless_recursion]
 endless_recursion:
   sub esp, 4092
   call endless_recursion
+  ret
+
+[GLOBAL n_rec]
+n_rec:
+  mov eax, dword [esp + 4]
+  cmp eax, 0
+  jz to_ret
+  sub esp, 4088
+  dec eax
+  push eax
+  call n_rec
+  add esp, 4092
+
+to_ret:
   ret
