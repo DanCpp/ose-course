@@ -205,3 +205,10 @@ turn_on_paging:
   or eax, 0x80000000
   mov cr0, eax
   ret
+
+[GLOBAL turn_off_paging]
+turn_off_paging:
+  mov eax, cr0
+  and eax, 0x7FFFFFFF
+  mov cr0, eax
+  ret
